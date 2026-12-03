@@ -1,16 +1,28 @@
 name: "Code Review"
 run-name: "Review PR #${{ github.event.pull_request.number }} by ${{ github.actor }}"
 
+# `pull_request_target`, not `pull_request`: GitHub resolves a `pull_request`
+# workflow from the pull request's merge commit, so a branch could run its own
+# copy of this file with OPENAI_API_KEY in the environment. This event resolves
+# it from the base branch, which a pull request cannot change.
+#
+# The rule that keeps the switch safe: this workflow never runs the pull request's
+# code. It checks out the base branch and fetches the head as git objects only.
 on:
-  pull_request:
+  pull_request_target:
     branches:
       - main
 
 jobs:
   review:
-    # Only a branch pushed to this repo (so by someone with write access) is
-    # reviewed: GitHub withholds secrets from fork PRs, so it would 401 there anyway.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # Under this event both guards are about secrets: the run gets them whatever
+    # the fork, so the association test is what keeps a drive-by pull request
+    # from spending tokens, and the head-repo check keeps forks out entirely.
+    if: >-
+      (github.event.pull_request.author_association == 'OWNER' ||
+       github.event.pull_request.author_association == 'MEMBER' ||
+       github.event.pull_request.author_association == 'COLLABORATOR') &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -23,8 +35,11 @@ jobs:
       ZRB_INIT_STRICT: "1"
     steps:
       - name: Check out repository code
+        # No ref named: under `pull_request_target` this is the base branch.
         uses: actions/checkout@v4
         with:
+          # The review diffs the merge base of the base branch and the head,
+          # which a shallow clone cannot compute.
           fetch-depth: 0
 
       - name: Set up Python
@@ -45,4 +60,15 @@ jobs:
             echo "⏭️  OPENAI_API_KEY is not configured; skipping the LLM review."
             exit 0
           fi
-          zrb submit-comment --range "origin/$GITHUB_BASE_REF...HEAD"
+          # The head is fetched as objects and never checked out: a checkout would
+          # put the pull request's zrb_init.py where zrb loads it from.
+          git fetch --no-tags origin \
+            "+refs/pull/${{ github.event.pull_request.number }}/head:refs/remotes/origin/pr-head"
+          # The review prints what its tools read, and the runner executes any
+          # log line shaped like a workflow command; these markers make it plain text.
+          stop_token="$(cat /proc/sys/kernel/random/uuid)"
+          echo "::stop-commands::$stop_token"
+          status=0
+          zrb submit-comment --range "origin/$GITHUB_BASE_REF...origin/pr-head" || status=$?
+          echo "::$stop_token::"
+          exit "$status"
