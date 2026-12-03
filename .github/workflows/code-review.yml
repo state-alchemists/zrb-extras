@@ -47,7 +47,9 @@ jobs:
 
       - name: Install zrb
         # The reviewer needs zrb only; the root zrb_init.py does not import zrb_extras.
-        run: pip install "zrb>=3.20.0"
+        # 4.0 is where a capability moved under `capabilities/`, so the tool paths
+        # the task file imports exist from there.
+        run: pip install "zrb>=4.0.0"
 
       - name: Review and comment
         shell: bash
