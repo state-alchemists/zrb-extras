@@ -72,3 +72,17 @@ jobs:
           zrb submit-comment --range "origin/$GITHUB_BASE_REF...origin/pr-head" || status=$?
           echo "::$stop_token::"
           exit "$status"
+
+  # Temporary: prints what the review's `if:` is evaluated against.
+  probe:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Print the guard inputs
+        run: |
+          echo "assoc=[${{ github.event.pull_request.author_association }}]"
+          echo "head_repo=[${{ github.event.pull_request.head.repo.full_name }}]"
+          echo "repository=[${{ github.repository }}]"
+          echo "head_ref=[${{ github.event.pull_request.head.ref }}]"
+          echo "event=[${{ github.event_name }}]"
