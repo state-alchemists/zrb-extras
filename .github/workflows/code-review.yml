@@ -15,14 +15,12 @@ on:
 
 jobs:
   review:
-    # Under this event both guards are about secrets: the run gets them whatever
-    # the fork, so the association test is what keeps a drive-by pull request
-    # from spending tokens, and the head-repo check keeps forks out entirely.
-    if: >-
-      (github.event.pull_request.author_association == 'OWNER' ||
-       github.event.pull_request.author_association == 'MEMBER' ||
-       github.event.pull_request.author_association == 'COLLABORATOR') &&
-      github.event.pull_request.head.repo.full_name == github.repository
+    # The head-repo test is the barrier: a run under this event gets the secrets
+    # whatever the fork, and a branch in this repository can only be pushed by
+    # someone with write access. The author association cannot be used here —
+    # this event reports the repository owner as CONTRIBUTOR, which skipped
+    # every pull request.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -72,17 +70,3 @@ jobs:
           zrb submit-comment --range "origin/$GITHUB_BASE_REF...origin/pr-head" || status=$?
           echo "::$stop_token::"
           exit "$status"
-
-  # Temporary: prints what the review's `if:` is evaluated against.
-  probe:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Print the guard inputs
-        run: |
-          echo "assoc=[${{ github.event.pull_request.author_association }}]"
-          echo "head_repo=[${{ github.event.pull_request.head.repo.full_name }}]"
-          echo "repository=[${{ github.repository }}]"
-          echo "head_ref=[${{ github.event.pull_request.head.ref }}]"
-          echo "event=[${{ github.event_name }}]"
