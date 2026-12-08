@@ -2,12 +2,18 @@
 
 zrb-extras is a [pypi](https://pypi.org) package.
 
-You can install zrb-extras by invoking the following command:
+Install it into the environment zrb itself runs from. The `zrb_init.py` you copy from `src/`
+imports `zrb_extras`, and zrb can only import what is in its own environment:
 
 ```bash
-pip install zrb-extras
-pip install "zrb-extras[pyttsx3]"  # or [youtube], [all]
+pipx inject zrb zrb-extras          # if zrb came from pipx
+pip install zrb-extras              # if zrb came from pip, in that same venv
+
+pip install "zrb-extras[pyttsx3]"   # the extras are [pyttsx3], [youtube], [all]
 ```
+
+`pipx install zrb-extras` on its own puts the package in a separate environment, where the
+`zrb_init.py` that imports it cannot reach it.
 
 ## Let your LLM task `speak`
 
