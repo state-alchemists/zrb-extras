@@ -1,7 +1,8 @@
 """Maintainer tasks: the LLM code review CI runs on every pull request.
 
-Copied from zrb's own `zrb_init.py`. `src/zrb_init.py` is the user-facing
-example; this one is for working on zrb-extras itself.
+Copied from zrb's own `zrb_init.py`. `src/zrb_extras/zrb_init.py` is the
+user-facing module, shipped in the package; this one is for working on
+zrb-extras itself.
 """
 
 import json
