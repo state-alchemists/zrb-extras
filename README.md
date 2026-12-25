@@ -15,6 +15,14 @@ pip install "zrb-extras[pyttsx3]"   # the extras are [pyttsx3], [youtube], [all]
 `pipx install zrb-extras` on its own puts the package in a separate environment, where the
 `zrb_init.py` that imports it cannot reach it.
 
+## zrb 4.21.0 or newer
+
+Since 4.2.0 the package imports zrb's plugin API — `zrb.plugin` for `on_chat` and `auto_approve`,
+`zrb.plugin.media` for the speech names — instead of zrb's internal `zrb.llm...` paths. It therefore
+needs **zrb 4.21.0 or newer**, the first release that ships `zrb.plugin`. Every module calls
+`require_plugin_api(1, 0, plugin="zrb-extras")` before it touches another zrb name, so an older zrb
+refuses to load with a message saying to upgrade zrb, rather than failing later on a moved import.
+
 ## Let your LLM task `speak`
 
 `create_speak_tool` gives the agent a tool that says text aloud. The agent decides what to say and when, which suits an `LLMTask` that runs unattended ("the build finished") or a persona that should talk rather than print.

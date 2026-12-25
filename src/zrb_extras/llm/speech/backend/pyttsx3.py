@@ -2,10 +2,15 @@ from __future__ import annotations
 
 import importlib.util
 
-try:  # zrb 4.0 keeps the speech unit under presentation/
-    from zrb.llm.presentation.speech import AnySpeechBackend, Utterance
-except ImportError:  # an older zrb keeps it at the top of zrb.llm
-    from zrb.llm.speech import AnySpeechBackend, Utterance
+from zrb.plugin import require_plugin_api
+
+require_plugin_api(1, 0, plugin="zrb-extras")
+
+from zrb.plugin.media import AnySpeechBackend  # noqa: E402
+
+# Not in `zrb.plugin.media` yet: ADR-0092 records the speech classes the facade
+# leaves out as a known gap, so `Utterance` is imported from where zrb defines it.
+from zrb.llm.presentation.speech.backend.utterance import Utterance  # noqa: E402
 
 
 def speak_with_pyttsx3(
