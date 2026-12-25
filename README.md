@@ -22,6 +22,8 @@ Since 4.2.0 the package imports zrb's plugin API — `zrb.plugin` for `on_chat` 
 needs **zrb 4.21.0 or newer**, the first release that ships `zrb.plugin`. Every module calls
 `require_plugin_api(1, 0, plugin="zrb-extras")` before it touches another zrb name, so an older zrb
 refuses to load with a message saying to upgrade zrb, rather than failing later on a moved import.
+`pyproject.toml` says the same thing as a dependency, `zrb = ">=4.21.0"`, and the Python floor moved
+to 3.11.5 with it, because that is the range zrb 4.21.0 itself supports.
 
 ## Let your LLM task `speak`
 
