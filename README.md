@@ -2,18 +2,23 @@
 
 zrb-extras is a [pypi](https://pypi.org) package.
 
-Install it into the environment zrb itself runs from. The `zrb_init.py` you copy from `src/`
-imports `zrb_extras`, and zrb can only import what is in its own environment:
+Install it into the environment zrb itself runs from, then name its module once in your shell
+profile. zrb imports `zrb_extras.zrb_init`, so only a package in zrb's own environment is reachable:
 
 ```bash
 pipx inject zrb zrb-extras          # if zrb came from pipx
 pip install zrb-extras              # if zrb came from pip, in that same venv
 
 pip install "zrb-extras[pyttsx3]"   # the extras are [pyttsx3], [youtube], [all]
+
+# once, e.g. in ~/.zshrc: the speak and transcript tools, in every zrb chat
+export ZRB_INIT_MODULES="${ZRB_INIT_MODULES:+$ZRB_INIT_MODULES,}zrb_extras.zrb_init"
 ```
 
-`pipx install zrb-extras` on its own puts the package in a separate environment, where the
-`zrb_init.py` that imports it cannot reach it.
+Open a new shell afterwards. `pipx install zrb-extras` on its own puts the package in a separate
+environment, where zrb cannot import it. A `zrb_init.py` you copied from an earlier release keeps
+working, because it imports the same `zrb_extras` and zrb still loads a file through
+`ZRB_INIT_SCRIPTS`.
 
 ## zrb 4.21.0 or newer
 
@@ -77,9 +82,11 @@ proot-distro login ubuntu
 apt install libasound2-dev portaudio19-dev pulseaudio
 ```
 
-### Create `zrb_init.py`
+### Choosing the voice
 
-`create_speak_tool` takes zrb's `SpeechConfig`, so it speaks through the same backends as zrb's built-in speech: `auto` (Termux:API, `say` or `espeak-ng`), `openai`, `gemini`, a Pipecat voice like `kokoro` (needs `zrb[voice]`), or a backend object such as `Pyttsx3SpeechBackend`. Fields left out are read from `ZRB_LLM_SPEECH_*`.
+The loaded module adds `speak` with zrb's default `SpeechConfig`, so `ZRB_LLM_SPEECH_BACKEND` and `ZRB_LLM_SPEECH_VOICE` decide the voice. `create_speak_tool` takes that `SpeechConfig`, and it speaks through the same backends as zrb's built-in speech: `auto` (Termux:API, `say` or `espeak-ng`), `openai`, `gemini`, a Pipecat voice like `kokoro` (needs `zrb[voice]`), or a backend object such as `Pyttsx3SpeechBackend`. Fields left out are read from `ZRB_LLM_SPEECH_*`.
+
+To pin one in code, add the tool yourself and leave `zrb_extras.zrb_init` out of `ZRB_INIT_MODULES`, or `speak` is added twice:
 
 ```python
 from zrb.builtin import llm_chat
@@ -95,7 +102,7 @@ llm_chat.prepend_tool_policy(auto_approve("speak"))
 
 The agent can pick a `voice_name` and an `instruction` ("cheerful", "whisper") on each call. OpenAI's `gpt-4o-mini-tts` and Gemini follow the instruction; a backend passed as an object ignores both.
 
-`fetch_youtube_transcript` (extra `[youtube]`) is another tool in the same package: `llm_chat.append_tool(fetch_youtube_transcript)`.
+`fetch_youtube_transcript` (extra `[youtube]`) is another tool in the same package, which the loaded module already adds: `llm_chat.append_tool(fetch_youtube_transcript)` is how to add it yourself.
 
 ### pyttsx3 voices
 
