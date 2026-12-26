@@ -1,14 +1,23 @@
+from typing import Annotated
 from urllib.parse import parse_qs, urlparse
 
+from pydantic import Field
 
-def fetch_youtube_transcript(url: str) -> str:
+
+def fetch_youtube_transcript(
+    url: Annotated[
+        str,
+        Field(
+            description=(
+                "The video's URL (watch, youtu.be, shorts or embed) or its bare id."
+            )
+        ),
+    ],
+) -> str:
     """Get the spoken text of a YouTube video, as one block of plain text.
 
     Use it to read, quote or summarize a video. When there is no transcript, the reply
     says why instead of returning text.
-
-    Args:
-      url: The video's URL (watch, youtu.be, shorts or embed) or its bare id.
     """
     try:
         from youtube_transcript_api import YouTubeTranscriptApi
