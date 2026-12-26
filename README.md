@@ -3,7 +3,7 @@
 zrb-extras is a [pypi](https://pypi.org) package.
 
 Install it into the environment zrb itself runs from, then name it once in your shell
-profile. zrb imports the package `zrb_extras`, so only a package in zrb's own environment is reachable:
+profile. zrb imports the module `zrb_extras.zrb_init`, so only a package in zrb's own environment is reachable:
 
 ```bash
 pipx inject zrb zrb-extras          # if zrb came from pipx
@@ -12,13 +12,18 @@ pip install zrb-extras              # if zrb came from pip, in that same venv
 pip install "zrb-extras[pyttsx3]"   # the extras are [pyttsx3], [youtube], [all]
 
 # once, e.g. in ~/.zshrc: the speak and transcript tools, in every zrb chat
-export ZRB_INIT_MODULES="${ZRB_INIT_MODULES:+$ZRB_INIT_MODULES,}zrb_extras"
+export ZRB_INIT_MODULES="${ZRB_INIT_MODULES:+$ZRB_INIT_MODULES,}zrb_extras.zrb_init"
 ```
 
 Open a new shell afterwards. `pipx install zrb-extras` on its own puts the package in a separate
 environment, where zrb cannot import it. A `zrb_init.py` you copied from an earlier release keeps
 working: it imports the tools from the same `zrb_extras` package, and zrb still loads a file
 through `ZRB_INIT_SCRIPTS`.
+
+zrb-extras 4.2.0 loaded as `ZRB_INIT_MODULES=zrb_extras`, and importing any part of the package
+registered the tools, so a project that imported `fetch_youtube_transcript` and added it itself got
+it twice and the chat failed with a tool name conflict. The package now registers nothing on import:
+name `zrb_extras.zrb_init` instead, or the chat has neither tool.
 
 ## zrb 4.21.0 or newer
 
@@ -86,7 +91,7 @@ apt install libasound2-dev portaudio19-dev pulseaudio
 
 The loaded module adds `speak` with zrb's default `SpeechConfig`, so `ZRB_LLM_SPEECH_BACKEND` and `ZRB_LLM_SPEECH_VOICE` decide the voice. `create_speak_tool` takes that `SpeechConfig`, and it speaks through the same backends as zrb's built-in speech: `auto` (Termux:API, `say` or `espeak-ng`), `openai`, `gemini`, a Pipecat voice like `kokoro` (needs `zrb[voice]`), or a backend object such as `Pyttsx3SpeechBackend`. Fields left out are read from `ZRB_LLM_SPEECH_*`.
 
-To pin one in code, add the tool yourself and leave `zrb_extras` out of `ZRB_INIT_MODULES`, or `speak` is added twice:
+To pin one in code, add the tool yourself and leave `zrb_extras.zrb_init` out of `ZRB_INIT_MODULES`, or `speak` is added twice:
 
 ```python
 from zrb.builtin import llm_chat
