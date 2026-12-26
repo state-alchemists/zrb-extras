@@ -2,8 +2,9 @@ import asyncio
 import threading
 from collections import OrderedDict
 from dataclasses import replace
-from typing import Any, Callable, Coroutine
+from typing import Annotated, Any, Callable, Coroutine
 
+from pydantic import Field
 from zrb.plugin import require_plugin_api
 
 require_plugin_api(1, 0, plugin="zrb-extras")
@@ -55,20 +56,29 @@ def create_speak_tool(
             get_speaker(voice, style).speak(text)
 
     async def speak(
-        text: str,
-        voice_name: str | None = None,
-        instruction: str | None = None,
+        text: Annotated[str, Field(description="What to say.")],
+        voice_name: Annotated[
+            str | None,
+            Field(
+                description=(
+                    'The voice to use (e.g. "alloy" or "coral" on OpenAI,\n'
+                    '"Sulafat" or "Puck" on Gemini). Leave empty for the default.'
+                )
+            ),
+        ] = None,
+        instruction: Annotated[
+            str | None,
+            Field(
+                description=(
+                    'How to say it (e.g. "cheerful", "whisper slowly").\n'
+                    "Honoured by OpenAI's gpt-4o-mini-tts and by Gemini."
+                )
+            ),
+        ] = None,
     ) -> bool:
         """Say *text* aloud to the user and return once it has been said.
 
         Keep it to a sentence or two: the user waits while it plays.
-
-        Args:
-          text: What to say.
-          voice_name: The voice to use (e.g. "alloy" or "coral" on OpenAI,
-            "Sulafat" or "Puck" on Gemini). Leave empty for the default.
-          instruction: How to say it (e.g. "cheerful", "whisper slowly").
-            Honoured by OpenAI's gpt-4o-mini-tts and by Gemini.
 
         Returns:
           True once spoken. An error means nothing was said.
