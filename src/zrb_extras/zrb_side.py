@@ -1,5 +1,8 @@
 """A chat that talks back with the `speak` tool.
 
+Loaded as the init module `zrb_extras`: the package imports this file when zrb with its
+plugin facade is there.
+
 Dictation (`/voice`, `/handsfree`) is built into zrb; this adds a `speak`
 tool the agent calls to answer aloud, and the YouTube transcript tool.
 
