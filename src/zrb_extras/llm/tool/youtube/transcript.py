@@ -1,9 +1,14 @@
 from urllib.parse import parse_qs, urlparse
 
 
-def fetch_youtube_transcript(url: str):
-    """
-    Get transcript of a Youtube video
+def fetch_youtube_transcript(url: str) -> str:
+    """Get the spoken text of a YouTube video, as one block of plain text.
+
+    Use it to read, quote or summarize a video. When there is no transcript, the reply
+    says why instead of returning text.
+
+    Args:
+      url: The video's URL (watch, youtu.be, shorts or embed) or its bare id.
     """
     try:
         from youtube_transcript_api import YouTubeTranscriptApi
@@ -21,22 +26,20 @@ def fetch_youtube_transcript(url: str):
     video_id = extract_video_id(url)
     if not video_id:
         raise ValueError("Could not extract a video id from the provided string/url")
-    print(f"VIDEO ID: {video_id}")
     try:
         # v1.x: instantiate the API, then call .fetch(video_id)
         api = YouTubeTranscriptApi()
         transcript = api.fetch(video_id)
         return " ".join([snippet.text for snippet in transcript])
     except TranscriptsDisabled:
-        print("Transcripts are disabled for this video.")
+        return f"No transcript: transcripts are disabled for video {video_id}."
     except NoTranscriptFound:
-        print("No transcript found for this video.")
+        return f"No transcript: none was found for video {video_id}."
     except VideoUnavailable:
-        print("Video unavailable.")
+        return f"No transcript: video {video_id} is unavailable."
     except Exception as e:
         # RequestBlocked / IpBlocked etc can happen in cloud environments
-        print("Error fetching transcript:", e)
-    return None
+        return f"No transcript: fetching it for video {video_id} failed: {e}"
 
 
 def extract_video_id(url: str) -> str | None:
