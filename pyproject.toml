@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "zrb-extras"
-version = "4.1.1"
+version = "4.2.0"
 description = "Collection of Zrb additional utilities"
 authors = ["Go Frendi Gunawan <gofrendiasgard@gmail.com>"]
 license = "AGPL-3.0-or-later"
@@ -11,8 +11,8 @@ documentation = "https://github.com/goFrendiAsgard/zrb-extras"
 keywords = []
 
 [tool.poetry.dependencies]
-python = ">=3.11.0,<3.15"
-zrb = ">=3.21.0"
+python = ">=3.11.5,<3.15.0"
+zrb = ">=4.21.0"
 pyttsx3 = { version = "^2.99", optional = true }
 youtube-transcript-api = { version = "^1.2.4", optional = true }
 
